@@ -57,6 +57,7 @@ function doPost(e) {
     }
     return ContentService.createTextOutput('ok');
   } catch (err) {
+    console.error('Survey submission rejected: ' + (err && err.stack ? err.stack : err));
     return ContentService.createTextOutput('error: ' + err.message);
   }
 }

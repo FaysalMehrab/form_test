@@ -327,10 +327,13 @@ async function submit(){
     if(txt==='ok' || txt==='duplicate') return thanks('Your response has been recorded.');
     throw new Error(txt || 'Unexpected reply');
   }catch(err){
-    // If the reply could not be read (cross-origin), send again in no-cors mode; the sheet ignores duplicate IDs.
+    // A no-cors response is opaque: it cannot tell us whether Apps Script accepted the payload.
+    // Keep the fallback for delivery, but never report it as confirmed.
     try{
       await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
-      return thanks('Your response has been sent.');
+      sent=false; $('next').disabled=false; $('back').disabled=false;
+      statusEl.className='error';
+      statusEl.textContent='The server reply could not be verified. Check the Responses sheet before submitting again; if no row appeared, check Apps Script → Executions for the latest doPost run.';
     }catch(e){
       sent=false; $('next').disabled=false; $('back').disabled=false;
       statusEl.className='error'; statusEl.textContent='Could not send your response. Please check your connection and press Submit again.';
